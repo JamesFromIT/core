@@ -7,9 +7,6 @@ from pytest_homeassistant.components.infrared import (
     EMITTER_ENTITY_ID as MOCK_INFRARED_ENTITY_ID,
 )
 from pytest_homeassistant.components.infrared.common import MockInfraredEmitterEntity
-from pytest_homeassistant.components.infrared.config_flow import (
-    InfraredConsumerConfigFlowTests,
-)
 
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, ButtonService
 from homeassistant.components.infrared import DATA_COMPONENT
@@ -28,7 +25,7 @@ from homeassistant.helpers import entity_registry as er
 SECOND_EMITTER_ENTITY_ID = "infrared.second_ir_emitter"
 
 
-class TestInfraredConsumerConfigFlow(InfraredConsumerConfigFlowTests):
+class TestInfraredConsumerConfigFlow:
     """Test the infrared config flow steps."""
 
     DOMAIN = DOMAIN
@@ -47,12 +44,15 @@ async def test_user_flow_same_emitter_other_device_type(
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": SamsungDeviceType.AC}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == SamsungDeviceType.AC
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        user_input={
-            CONF_DEVICE_TYPE: SamsungDeviceType.AC,
-            CONF_INFRARED_EMITTER_ENTITY_ID: MOCK_INFRARED_ENTITY_ID,
-        },
+        user_input={CONF_INFRARED_EMITTER_ENTITY_ID: MOCK_INFRARED_ENTITY_ID},
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -80,11 +80,11 @@ async def test_user_flow_title_from_entity_name(
         DOMAIN, context={"source": SOURCE_USER}
     )
     result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": SamsungDeviceType.TV}
+    )
+    result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        user_input={
-            CONF_DEVICE_TYPE: SamsungDeviceType.TV,
-            CONF_INFRARED_EMITTER_ENTITY_ID: MOCK_INFRARED_ENTITY_ID,
-        },
+        user_input={CONF_INFRARED_EMITTER_ENTITY_ID: MOCK_INFRARED_ENTITY_ID},
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY

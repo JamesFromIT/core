@@ -1,13 +1,13 @@
 """Diagnostics support for Samsung Infrared."""
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
+from . import SamsungIrConfigEntry
 from .const import CONF_DEVICE_TYPE, CONF_INFRARED_EMITTER_ENTITY_ID
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: ConfigEntry
+    hass: HomeAssistant, entry: SamsungIrConfigEntry
 ) -> dict[str, str | None]:
     """Return diagnostics for a config entry."""
 

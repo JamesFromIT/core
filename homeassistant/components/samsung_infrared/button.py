@@ -7,10 +7,10 @@ from infrared_protocols.codes.samsung.tv import SamsungTVCode
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.components.infrared import InfraredEmitterConsumerEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import SamsungIrConfigEntry
 from .const import CONF_DEVICE_TYPE, CONF_INFRARED_EMITTER_ENTITY_ID, SamsungDeviceType
 from .entity import SamsungIrEntity
 
@@ -140,7 +140,7 @@ TV_BUTTON_DESCRIPTIONS: tuple[SamsungIrButtonEntityDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: SamsungIrConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung IR buttons from config entry."""
@@ -163,7 +163,7 @@ class SamsungIrButton(SamsungIrEntity, InfraredEmitterConsumerEntity, ButtonEnti
 
     def __init__(
         self,
-        entry: ConfigEntry,
+        entry: SamsungIrConfigEntry,
         infrared_emitter_entity_id: str,
         description: SamsungIrButtonEntityDescription,
     ) -> None:
